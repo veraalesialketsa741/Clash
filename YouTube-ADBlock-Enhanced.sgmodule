@@ -1,0 +1,25 @@
+#!name=YouTube 去广告增强版 (Clash)
+#!desc=YouTube 去广告与增强, 12 项原生参数。由 your98k 的 Stash 覆写 v1.3.4 转换而来, 适配 Clash / FlClash / Surge / Shadowrocket 的 .sgmodule 模块格式。原项目: https://github.com/your98k/Rule-Hub
+#!author=your98k
+#!homepage=https://github.com/your98k/Rule-Hub
+#!icon=https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/icon/04ProxySoft/Youtube.png
+#!category=去广告
+
+[MITM]
+hostname = %APPEND% *.googlevideo.com, s.youtube.com, www.youtube.com, youtubei.googleapis.com
+
+[Rule]
+# 挡掉 youtubei.googleapis.com 的 QUIC, 逼它走 TCP, 否则 MITM 解不开也没法改包
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,QUIC)),REJECT
+
+[URL Rewrite]
+# 原覆写里的 mock: 广告统计与 pagead/pcs 直接回 404
+^https?://s\.youtube\.com/api/stats/ads - reject-404
+^https?://www\.youtube\.com/(pagead|pcs)/ - reject-404
+
+[Script]
+YouTube.request = type=http-request, pattern=^https?://(?:(?:youtubei\.googleapis\.com/youtubei/v1/(?:player/ad_break|log_event))|(?:[A-Za-z0-9_-]+\.googlevideo\.com/(?:initplayback|videoplayback)))(?:\?.*)?$, requires-body=1, binary-body-mode=1, max-size=0, timeout=15, script-path=https://cdn.jsdelivr.net/gh/veraalesialketsa741/Clash@f71a298b1a504e0480e2bb2c8ff6c5c041c0f21e/scripts/youtube-request.js
+YouTube.response = type=http-response, pattern=^https?://youtubei\.googleapis\.com/youtubei/v1/(?:navigation/resolve_url|browse|next|player|search|reel/reel_watch_sequence|guide|account/get_setting|get_watch)(?:\?.*)?$, requires-body=1, binary-body-mode=1, max-size=0, timeout=10, script-path=https://cdn.jsdelivr.net/gh/veraalesialketsa741/Clash@f71a298b1a504e0480e2bb2c8ff6c5c041c0f21e/scripts/youtube-response.js
+YouTube.key = type=http-response, pattern=^https?://youtubei\.googleapis\.com/youtubei/v1/(?:config|log_event)(?:\?.*)?$, requires-body=1, binary-body-mode=1, max-size=0, timeout=10, script-path=https://cdn.jsdelivr.net/gh/veraalesialketsa741/Clash@f71a298b1a504e0480e2bb2c8ff6c5c041c0f21e/scripts/youtube-key.js
+YouTube.ump = type=http-response, pattern=^https?://[A-Za-z0-9_-]+\.googlevideo\.com/initplayback(?:\?.*)?$, requires-body=1, binary-body-mode=1, max-size=0, timeout=10, script-path=https://cdn.jsdelivr.net/gh/veraalesialketsa741/Clash@f71a298b1a504e0480e2bb2c8ff6c5c041c0f21e/scripts/youtube-ump.js
+YouTube.timedtext = type=http-response, pattern=^https?://(?:www\.|m\.|music\.)?youtube\.com/api/timedtext(?:\?.*)?$, requires-body=1, binary-body-mode=1, max-size=0, timeout=10, script-path=https://cdn.jsdelivr.net/gh/veraalesialketsa741/Clash@f71a298b1a504e0480e2bb2c8ff6c5c041c0f21e/scripts/youtube-timedtext.js
